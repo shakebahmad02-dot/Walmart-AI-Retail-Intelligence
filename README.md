@@ -658,3 +658,27 @@ The following files are excluded from the public repository:
 To reproduce the project, users must obtain the original dataset, execute the data processing and analytical workflows, regenerate the required exports, and configure their own Gemini API key.
 
 This project is an independent educational and professional portfolio case study. It is not affiliated with, endorsed by, or developed on behalf of Walmart Inc.
+## License and Data Attribution
+
+The original software and code developed for this
+project are licensed under the MIT License.
+See the [LICENSE](LICENSE) file for details.
+
+This project uses historical retail data from the
+M5 Forecasting - Accuracy competition on Kaggle.
+
+Dataset source:
+https://www.kaggle.com/competitions/m5-forecasting-accuracy/data
+
+Third-party datasets, trademarks, logos and other
+third-party materials are not covered by the MIT
+License and remain subject to their respective
+ownership and usage terms.
+
+This project is an independent educational and
+professional portfolio case study. It is not
+affiliated with, sponsored by, or endorsed by Walmart.
+
+All forecasts and business insights are based on
+historical data and do not represent current Walmart
+operations or official business forecasts.
