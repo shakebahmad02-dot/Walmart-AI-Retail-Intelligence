@@ -1,0 +1,60 @@
+# ==========================================
+# Walmart AI-Powered Retail Intelligence
+# GitHub Security and File Exclusions
+# ==========================================
+
+# Sensitive credentials
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# Python cache
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Raw and processed datasets
+data/
+*.csv
+*.parquet
+
+# Trained machine learning models
+*.pkl
+*.joblib
+
+# Excel reports
+*.xlsx
+*.xls
+
+# Power BI files
+*.pbix
+*.pbit
+*.pbix.tmp
+*.pbit.tmp
+
+# Database backups
+*.dump
+*.backup
+
+# Local API testing script
+ai_assistant/test_gemini.py
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.log
