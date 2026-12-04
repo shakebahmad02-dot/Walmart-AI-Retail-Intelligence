@@ -682,3 +682,66 @@ affiliated with, sponsored by, or endorsed by Walmart.
 All forecasts and business insights are based on
 historical data and do not represent current Walmart
 operations or official business forecasts.
+
+---
+
+## Interactive Streamlit Application
+
+The project includes an interactive retail intelligence
+and decision-support application with four modules:
+
+- Executive Overview
+- Sales Intelligence
+- Demand Forecasting
+- AI Assistant
+
+### Public Demo Mode
+
+The application uses synthetic retail data by default.
+Demo datasets are automatically generated on startup
+if the required files are missing.
+
+Public demo forecasts are illustrative and do not
+represent validated machine learning predictions.
+
+### Run Locally
+
+Install the application dependencies:
+
+```bash
+pip install -r ai_assistant/requirements.txt
+```
+
+Launch the application:
+
+```bash
+streamlit run ai_assistant/app.py
+```
+
+### Original Data Mode
+
+To run the original M5 historical analysis, prepare
+the required datasets and set the environment
+variable RETAIL_DEMO_MODE to 0.
+
+### Generative AI Integration
+
+The application integrates Google Gemini for
+natural-language business insights.
+
+Public demo users must provide their own Gemini API
+key to access the generative AI advisor.
+
+The rule-based assistant remains available without
+an API key.
+
+### Data Privacy and Security
+
+- Original datasets are excluded from the repository.
+- Synthetic demo datasets are generated automatically.
+- API credentials are excluded from version control.
+- Original forecasting results and synthetic demo
+  results are kept separate.
+
+This is an independent educational portfolio project
+and is not affiliated with Walmart.
