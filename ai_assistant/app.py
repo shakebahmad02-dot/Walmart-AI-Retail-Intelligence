@@ -508,9 +508,10 @@ elif page == "Demand Forecasting":
         "Model RMSE",
         "Not evaluated" if DEMO_MODE else f"{selected['RMSE']:.2f}"
     )
-
-    st.info("Illustrative forecast; no trained model evaluated.") if DEMO_MODE else st.success(f"Selected Forecasting Model: {model_name}")
-
+    if DEMO_MODE:
+        st.info("Illustrative forecast; no trained model evaluated.")
+    else:
+        st.success(f"Selected Forecasting Model: {model_name}")
     st.divider()
 
     # Interactive filters
