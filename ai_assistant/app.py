@@ -1,3 +1,4 @@
+import os
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -35,7 +36,8 @@ def build_ai_context(sales, forecast, performance):
     )
 
     context = f"""
-    DATASET: Walmart M5 Historical Sales
+    DATASET: {DATA_LABEL}
+    {"All values are synthetic; forecasts are illustrative and no model was evaluated." if DEMO_MODE else "Historical M5 case study."}
 
     HISTORICAL BUSINESS METRICS:
     Total Estimated Revenue: ${revenue:,.2f}
@@ -89,29 +91,39 @@ st.set_page_config(
 )
 
 # Project directory
-BASE_DIR = Path(__file__).resolve().parent.parent
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+DEMO_MODE = os.getenv("RETAIL_DEMO_MODE", "1").strip() != "0"
+BASE_DIR = PROJECT_DIR / "demo_data" if DEMO_MODE else PROJECT_DIR
+DATA_LABEL = "Synthetic retail demonstration" if DEMO_MODE else "Walmart M5 historical sales"
+if DEMO_MODE:
+    from runpy import run_path
+    if not all((BASE_DIR / f).is_file() for f in (
+        "excel/exports/monthly_sales_report.csv", "powerbi/demand_forecast.csv",
+        "powerbi/historical_forecast_trend.csv", "powerbi/model_performance.csv",
+        "data/processed/dim_store.csv")):
+        run_path(str(BASE_DIR / "generate_demo_data.py"), run_name="__main__")
 # Load project datasets
 @st.cache_data
-def load_data():
+def load_data(base_dir):
 
     monthly_sales = pd.read_csv(
-        BASE_DIR / "excel/exports/monthly_sales_report.csv"
+        base_dir / "excel/exports/monthly_sales_report.csv"
     )
 
     forecast = pd.read_csv(
-        BASE_DIR / "powerbi/demand_forecast.csv"
+        base_dir / "powerbi/demand_forecast.csv"
     )
 
     forecast_trend = pd.read_csv(
-        BASE_DIR / "powerbi/historical_forecast_trend.csv"
+        base_dir / "powerbi/historical_forecast_trend.csv"
     )
 
     model_performance = pd.read_csv(
-        BASE_DIR / "powerbi/model_performance.csv"
+        base_dir / "powerbi/model_performance.csv"
     )
 
     stores = pd.read_csv(
-        BASE_DIR / "data/processed/dim_store.csv"
+        base_dir / "data/processed/dim_store.csv"
     )
 
     return (
@@ -129,7 +141,7 @@ def load_data():
     forecast_trend,
     model_performance,
     stores
-) = load_data()
+) = load_data(BASE_DIR)
 
 
 # Application header
@@ -140,9 +152,11 @@ st.subheader(
 )
 
 st.caption(
-    "Independent Retail Analytics Case Study | Walmart M5 Dataset"
+    f"Independent Retail Analytics Case Study | {DATA_LABEL}"
 )
 
+if DEMO_MODE:
+    st.warning("PUBLIC DEMO — Synthetic data only. No actual Walmart sales or validated model scores. Forecasts are illustrative.")
 st.divider()
 
 # Sidebar navigation
@@ -233,7 +247,7 @@ if page == "Executive Overview":
         }
     )
 
-    st.plotly_chart(fig_trend, use_container_width=True)
+    st.plotly_chart(fig_trend, width="stretch")
 
     # Regional and category analysis
     left, right = st.columns(2)
@@ -253,7 +267,7 @@ if page == "Executive Overview":
             color_discrete_sequence=["#0071CE"]
         )
 
-        st.plotly_chart(fig_state, use_container_width=True)
+        st.plotly_chart(fig_state, width="stretch")
 
     with right:
 
@@ -275,10 +289,10 @@ if page == "Executive Overview":
             ]
         )
 
-        st.plotly_chart(fig_category, use_container_width=True)
+        st.plotly_chart(fig_category, width="stretch")
 
     st.caption(
-        "Source: Walmart M5 historical sales dataset. "
+        f"Source: {DATA_LABEL}. "
         "2011 and 2016 represent partial-year data."
     )
 elif page == "Sales Intelligence":
@@ -366,7 +380,7 @@ elif page == "Sales Intelligence":
         color_discrete_sequence=["#0071CE"]
     )
 
-    st.plotly_chart(fig_annual, use_container_width=True)
+    st.plotly_chart(fig_annual, width="stretch")
 
     left, right = st.columns(2)
 
@@ -391,7 +405,7 @@ elif page == "Sales Intelligence":
         )
 
         st.plotly_chart(
-            fig_store, use_container_width=True
+            fig_store, width="stretch"
         )
 
     # Department performance
@@ -415,19 +429,19 @@ elif page == "Sales Intelligence":
         )
 
         st.plotly_chart(
-            fig_department, use_container_width=True
+            fig_department, width="stretch"
         )
 
     st.subheader("Detailed Sales Report")
 
     st.dataframe(
         filtered_sales,
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 
     st.caption(
-        "Source: Walmart M5 historical sales dataset. "
+        f"Source: {DATA_LABEL}. "
         "2011 and 2016 represent partial-year data."
     )
 elif page == "Demand Forecasting":
@@ -487,15 +501,15 @@ elif page == "Demand Forecasting":
 
     k3.metric(
         "Model WAPE",
-        f"{selected['WAPE (%)']:.2f}%"
+        "Not evaluated" if DEMO_MODE else f"{selected['WAPE (%)']:.2f}%"
     )
 
     k4.metric(
         "Model RMSE",
-        f"{selected['RMSE']:.2f}"
+        "Not evaluated" if DEMO_MODE else f"{selected['RMSE']:.2f}"
     )
 
-    st.success(f"Selected Forecasting Model: {model_name}")
+    st.info("Illustrative forecast; no trained model evaluated.") if DEMO_MODE else st.success(f"Selected Forecasting Model: {model_name}")
 
     st.divider()
 
@@ -567,7 +581,7 @@ elif page == "Demand Forecasting":
     )
 
     st.plotly_chart(
-        fig_trend, use_container_width=True
+        fig_trend, width="stretch"
     )
 
     left, right = st.columns(2)
@@ -588,56 +602,60 @@ elif page == "Demand Forecasting":
         )
 
         st.plotly_chart(
-            fig_category, use_container_width=True
+            fig_category, width="stretch"
         )
 
     # Model performance comparison
     with right:
 
-        fig_model = px.bar(
+        if DEMO_MODE:
+            st.info("Model comparison unavailable for synthetic data.")
+        else:
+            fig_model = px.bar(
+                performance,
+                x="model_name",
+                y="WAPE (%)",
+                title="Model Performance — Lower is Better",
+                color="model_name",
+                color_discrete_sequence=[
+                    "#0071CE", "#004C91"
+                ],
+                text_auto=".2f"
+            )
+
+            fig_model.update_layout(showlegend=False)
+
+            st.plotly_chart(
+                fig_model, width="stretch"
+            )
+
+    if not DEMO_MODE:
+        st.subheader("Model Evaluation Results")
+
+        st.dataframe(
             performance,
-            x="model_name",
-            y="WAPE (%)",
-            title="Model Performance — Lower is Better",
-            color="model_name",
-            color_discrete_sequence=[
-                "#0071CE", "#004C91"
-            ],
-            text_auto=".2f"
+            width="stretch",
+            hide_index=True
         )
-
-        fig_model.update_layout(showlegend=False)
-
-        st.plotly_chart(
-            fig_model, use_container_width=True
-        )
-
-    st.subheader("Model Evaluation Results")
-
-    st.dataframe(
-        performance,
-        use_container_width=True,
-        hide_index=True
-    )
 
     st.subheader("Detailed Demand Forecast")
 
     st.dataframe(
         filtered_forecast,
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 
     st.download_button(
         label="Download Demand Forecast",
         data=filtered_forecast.to_csv(index=False),
-        file_name="walmart_demand_forecast.csv",
+        file_name="synthetic_demand_forecast.csv" if DEMO_MODE else "walmart_demand_forecast.csv",
         mime="text/csv"
     )
 
     st.caption(
         "Forecast period: 23 May to 19 June 2016. "
-        "Independent case study using historical Walmart M5 data."
+        f"Independent case study | {DATA_LABEL}."
     )
 elif page == "AI Assistant":
 
@@ -720,9 +738,9 @@ elif page == "AI Assistant":
             "forecasted_units"
         ].sum()
 
-        best_model = performance.loc[
-            performance["WAPE (%)"].idxmin()
-        ]
+        valid_scores = pd.to_numeric(performance["WAPE (%)"], errors="coerce").dropna()
+        best_model = None if DEMO_MODE or valid_scores.empty else performance.loc[valid_scores.idxmin()]
+        model_advice = ("Use the illustrative forecast only to explore the dashboard; no model has been evaluated." if best_model is None else f"Use **{best_model['model_name']}** for demand forecasting based on its lower evaluation error.")
 
         st.subheader("Assistant Response")
 
@@ -739,9 +757,7 @@ elif page == "AI Assistant":
                 - Investigate successful sales practices
                   in **{store_revenue.idxmax()}**.
 
-                - Use **{best_model['model_name']}**
-                  for demand forecasting based on its
-                  lower evaluation error.
+                - {model_advice}
 
                 - Plan for approximately
                   **{forecast_units:,.0f} units**
@@ -751,6 +767,9 @@ elif page == "AI Assistant":
                   making replenishment decisions.
                 """
             )
+
+        elif ("model" in question or "wape" in question) and best_model is None:
+            st.info("No model evaluation is available for this dataset.")
 
         elif "model" in question or "wape" in question:
 
@@ -766,7 +785,7 @@ elif page == "AI Assistant":
         elif "forecast" in question or "predict" in question:
 
             st.success(
-                f"The model forecasts approximately "
+                ("The illustrative forecast shows approximately " if DEMO_MODE else "The model forecasts approximately ") +
                 f"{forecast_units:,.0f} units "
                 f"for the 28-day period from "
                 f"23 May to 19 June 2016."
@@ -822,8 +841,8 @@ elif page == "AI Assistant":
 
     st.caption(
         "Data-driven analytics assistant | "
-        "Independent Walmart M5 case study | "
-        "Historical data, not live Walmart operations."
+        f"{DATA_LABEL} | "
+        "Not live Walmart operations."
     )
 if page == "AI Assistant":
 
@@ -842,6 +861,8 @@ if page == "AI Assistant":
         key="genai_question"
     )
 
+    visitor_key = st.text_input("Your Gemini API key (optional; required in public demo)", type="password") if DEMO_MODE else None
+
     if st.button(
         "Generate AI Analysis",
         key="genai_button"
@@ -851,6 +872,8 @@ if page == "AI Assistant":
 
             st.warning("Please enter a question.")
 
+        elif DEMO_MODE and not visitor_key:
+            st.info("Enter your own Gemini API key to use the generative advisor. The rule-based assistant works without a key.")
         else:
 
             with st.spinner("Analyzing retail data..."):
@@ -875,7 +898,7 @@ if page == "AI Assistant":
 
                 answer = generate_ai_insight(
                     ai_question,
-                    context
+                    context, api_key_override=visitor_key
                 )
 
             st.markdown(answer)

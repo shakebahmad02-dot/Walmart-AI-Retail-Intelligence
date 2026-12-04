@@ -8,22 +8,22 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 
-def generate_ai_insight(question, data_context):
+def generate_ai_insight(question, data_context, api_key_override=None):
 
-    api_key = os.getenv("GEMINI_API_KEY")
+    api_key = api_key_override or os.getenv("GEMINI_API_KEY")
 
     if not api_key:
         return "Gemini API key is not configured."
 
-    client = genai.Client(api_key=api_key)
 
     prompt = f"""
     You are a professional retail data analyst
     and business intelligence consultant.
 
-    You are analyzing an independent Walmart
-    retail analytics case study based on the
-    historical M5 dataset.
+    You are analyzing an independent retail analytics case study.
+    Use the dataset label in AVAILABLE DATA. If synthetic, clearly label
+    all metrics and forecasts as illustrative, not actual Walmart results.
+    Never infer model evaluation scores when unavailable.
 
     AVAILABLE DATA:
     {data_context}
@@ -49,6 +49,7 @@ def generate_ai_insight(question, data_context):
     """
 
     try:
+        client = genai.Client(api_key=api_key)
 
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
